@@ -19,7 +19,7 @@ disable_root: true
 fqdn: my_hostname.my_domain
 timezone: Europe/Rome
 ssh_authorized_keys:
-  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFa9Rib5xmP+bAd+JC5zM1EK5RsAtYk6cYX+h++UUdj3 dante-ed25519@laptop
+  - my_ssh_public_key
 chpasswd:
   expire: false
 
@@ -138,13 +138,12 @@ groups:
 
 users:
   - default
+  # no login (no password, no ssh key): it only reserves UID 1000, used by
+  # containers and by the files they own in /srv/data
   - name: remote
-    # generated with: mkpasswd --method=SHA-512 --rounds=4096
-    passwd: $6$rounds=4096$8mprvMT/jbOzH.bh$YWArz.2Uk1jX7dSiI0RlqfL8Arc4vcypL3wBWb7ePazGfEKBhzC9YIdAF8NP90dC7GkdjUly9b5UEDbEHvhrx.
     shell: /bin/bash
     primary_group: users
-    # do not prevents the user from changing their password
-    lock_passwd: false
+    lock_passwd: true
   - name: dante
     gecos: Dante
     primary_group: users
@@ -153,7 +152,7 @@ users:
     sudo: ALL=(ALL) NOPASSWD:ALL
     lock_passwd: true
     ssh_authorized_keys:
-      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFa9Rib5xmP+bAd+JC5zM1EK5RsAtYk6cYX+h++UUdj3 dante-ed25519@laptop
+      - my_ssh_public_key
 
 runcmd:
   - mkdir -p /srv

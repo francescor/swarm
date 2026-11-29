@@ -27,7 +27,14 @@ SMB_PASSWORD=xxxx
 NFS_SHARE_PASSWORD=xxxxxxxxx
 ```
 
-Add your public SSH key in `ssh_public_keys/id_ed25519.pub`
+Add your public SSH key (mandatory, the scripts stop without it; it is not tracked by git)
+
+```
+cp ~/.ssh/id_ed25519.pub ssh_public_keys/my_key.pub
+```
+
+It gives access to users `ubuntu` and `dante`. User `remote` has neither a password nor a
+key: it only reserves UID 1000 for containers, so do not remove it.
 
 # Setup the Storage node
 In a Proxmox host, create one NFS server with
@@ -122,7 +129,7 @@ so now you can
 ssh ubuntu@swarm-201.myswarm.local
 ```
 
-(you can remove/customize additional users `remote & dante` in cloud-init)
+(you can customize the additional user `dante` in cloud-init; keep `remote`, it reserves UID 1000)
 
 # Swarm init
 
