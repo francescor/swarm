@@ -10,11 +10,26 @@ set -euo pipefail
 # The snippets dir in Proxmox
 SNIPPETS_DIR=/var/lib/vz/snippets/
 # ssh for root access
-SSH_KEY=ssh_public_keys/id_ed25519.pub
+SSH_KEY=ssh_public_keys/my_key.pub
 NFS_SERVER_IP=10.10.10.210
 
 # load secrets
 source secrets
+
+# the SSH public key is mandatory: without it nobody could enter the VM
+check_ssh_public_key() {
+  [[ -s "$1" && $(grep -cvE '^\s*(#|$)' "$1") -eq 1 ]] &&
+    grep -qE '^(ssh-ed25519|ssh-rsa|ecdsa-sha2-|sk-)' "$1" &&
+    ssh-keygen -l -f "$1" > /dev/null 2>&1
+}
+if ! check_ssh_public_key "$SSH_KEY"
+  then
+    echo "Error: missing or invalid SSH public key: $SSH_KEY"
+    echo "Put there exactly one public key, e.g.: cp ~/.ssh/id_ed25519.pub $SSH_KEY"
+    exit 1
+fi
+# type and key only: the comment could contain characters special for sed/yaml
+SSH_PUBLIC_KEY=$(awk '/^(ssh-|ecdsa-|sk-)/ {print $1, $2}' "$SSH_KEY")
 
 if [ $# -eq 0 ]
   then
@@ -96,6 +111,7 @@ SNIPPET=${SNIPPETS_DIR}/${SNIPPET_FILENAME}
 # customize hostname
 sed -i "s/my_hostname/swarm-${VM_ID}/g" $SNIPPET
 sed -i "s/my_domain/aaahoy.local/g" $SNIPPET
+sed -i "s|my_ssh_public_key|${SSH_PUBLIC_KEY}|g" $SNIPPET
 sed -i "s/SMB_USERNAME/${SMB_USERNAME}/g" $SNIPPET
 sed -i "s/SMB_PASSWORD/${SMB_PASSWORD}/g" $SNIPPET
 sed -i "s/NFS_SERVER_IP/${NFS_SERVER_IP}/g" $SNIPPET

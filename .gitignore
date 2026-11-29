@@ -9,3 +9,5 @@ aggiornamento-docker-e-ubuntu.md
 # contesto per Claude (cita infra non pubblica)
 CLAUDE.md
 
+# your own public key
+ssh_public_keys/*.pub
