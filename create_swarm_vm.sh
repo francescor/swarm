@@ -37,7 +37,9 @@ if [ $# -eq 0 ]
     echo "Error: no arguments supplied"
     echo
     echo "Execute:"
-    echo "$script_name 200"
+    echo "$script_name 200            # manager: hostname swarm-200"
+    echo "$script_name 206 monitor    # worker: hostname swarm-monitor, no keepalived"
+    echo "sizes can be set with env vars, e.g. RAM=4096 DOCKER_DISK=30 CONTAINERD_DISK=20 ROOT_ADD=20"
     exit 1
 fi
 
@@ -60,6 +62,22 @@ fi
 IP=$1
 VM_ID="${IP}"
 
+# optional name: a named node is a worker (no keepalived: it must not join the VIP election)
+NAME="${2:-}"
+if [[ -n "$NAME" && ! $NAME =~ ^[a-z][a-z0-9-]*$ ]]; then
+  echo "Error: name can only have lowercase letters, digits and -"
+  exit 1
+fi
+NODE_HOSTNAME="swarm-${NAME:-$VM_ID}"
+# sizes (disks in GB)
+RAM="${RAM:-10240}"
+CORES="${CORES:-2}"
+ROOT_ADD="${ROOT_ADD:-50}"
+DOCKER_DISK="${DOCKER_DISK:-50}"
+CONTAINERD_DISK="${CONTAINERD_DISK:-80}"
+# 1 = include the docker disk (local volumes) in Proxmox backups
+DOCKER_DISK_BACKUP="${DOCKER_DISK_BACKUP:-0}"
+
 # Assure VM is not already present
 if qm list | awk '{print $1}' | grep -x "$VM_ID" > /dev/null
   then
@@ -77,12 +95,12 @@ wget --output-document=/tmp/downloaded_image.img https://cloud-images.ubuntu.com
 # re-enable firewall rules
 shorewall restart
 trap - EXIT
-qm create $VM_ID --name "swarm${IP}" --memory 10240 --cores 2 --net0 virtio,bridge=vmbr1 --scsihw virtio-scsi-pci
+qm create $VM_ID --name "swarm${NAME:+-}${NAME:-$IP}" --memory "$RAM" --cores "$CORES" --net0 virtio,bridge=vmbr1 --scsihw virtio-scsi-pci
 qm set $VM_ID --scsi0 local-zfs:0,import-from=/tmp/downloaded_image.img,backup=0
 # docker disk -> /var/lib/docker (local volumes + swarm raft state)
-qm set $VM_ID --scsi1 local-zfs:50,backup=0
+qm set $VM_ID --scsi1 "local-zfs:${DOCKER_DISK},backup=${DOCKER_DISK_BACKUP}"
 # containerd disk -> /var/lib/containerd (Docker 29 image store: layers + build cache)
-qm set $VM_ID --scsi2 local-zfs:80,backup=0
+qm set $VM_ID --scsi2 "local-zfs:${CONTAINERD_DISK},backup=0"
 # Use cloud-init
 qm set $VM_ID --ide2 local-zfs:cloudinit
 qm set $VM_ID --boot order=scsi0
@@ -109,15 +127,19 @@ SNIPPET=${SNIPPETS_DIR}/${SNIPPET_FILENAME}
 # use path for cp to avoid using aliases
 /usr/bin/cp $LATEST_CLOUD_INIT $SNIPPET
 # customize hostname
-sed -i "s/my_hostname/swarm-${VM_ID}/g" $SNIPPET
+sed -i "s/my_hostname/${NODE_HOSTNAME}/g" $SNIPPET
 sed -i "s/my_domain/aaahoy.local/g" $SNIPPET
 sed -i "s|my_ssh_public_key|${SSH_PUBLIC_KEY}|g" $SNIPPET
 sed -i "s/SMB_USERNAME/${SMB_USERNAME}/g" $SNIPPET
 sed -i "s/SMB_PASSWORD/${SMB_PASSWORD}/g" $SNIPPET
 sed -i "s/NFS_SERVER_IP/${NFS_SERVER_IP}/g" $SNIPPET
+if [[ -n "$NAME" ]]; then
+  # worker: no keepalived
+  sed -i -e '/^  - keepalived$/d' -e '/systemctl enable --now keepalived/d' $SNIPPET
+fi
 qm set $VM_ID --cicustom "user=local:snippets/${SNIPPET_FILENAME}"
 # Resize disk
-qm resize $VM_ID scsi0 +50G
+qm resize $VM_ID scsi0 "+${ROOT_ADD}G"
 # Start VM
 qm start $VM_ID
 

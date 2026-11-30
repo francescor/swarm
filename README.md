@@ -104,6 +104,12 @@ In a Proxmox host, create 3 swarm nodes with
 ./create_swarm_vm.sh 203
 ```
 
+A named node is a worker, without keepalived and with smaller disks if you want:
+
+```
+RAM=4096 ROOT_ADD=20 DOCKER_DISK=30 CONTAINERD_DISK=20 DOCKER_DISK_BACKUP=1 ./create_swarm_vm.sh 206 monitor
+```
+
 You can enter new nodes with a tunnel on proxmox
 
 ```
