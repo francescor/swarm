@@ -163,8 +163,9 @@ runcmd:
   - echo 'vm.overcommit_memory = 1' >>  /etc/sysctl.conf
   - sysctl -w net.core.somaxconn=65535
   - echo 'net.core.somaxconn = 65535' >>  /etc/sysctl.conf
-  - sysctl -w vm.swappiness=10
-  - echo 'vm.swappiness=10' >>  /etc/sysctl.conf
+  - sysctl -w vm.swappiness=1
+  # in sysctl.d: on 26.04 /etc/sysctl.conf is not read at boot
+  - echo 'vm.swappiness = 1' > /etc/sysctl.d/99-swappiness.conf
   - echo never > /sys/kernel/mm/transparent_hugepage/enabled
   # il seguente necessita di pacchetto sysfsutils
   - echo 'kernel/mm/transparent_hugepage/enabled = never' >> /etc/sysfs.conf
