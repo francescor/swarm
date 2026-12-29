@@ -1,0 +1,61 @@
+#!/bin/bash
+
+# Limit docker ps output to recent events
+# https://github.com/francescor/swarm/blob/main/swarm-utils/docker-stack-ps
+
+# Install with
+#   wget https://raw.githubusercontent.com/francescor/swarm/main/swarm-utils/docker-stack-ps
+#   chmod +x docker-stack-ps
+#   sudo mv docker-stack-ps /usr/local/bin/
+
+
+# require
+#  * https://github.com/francescor/swarm/blob/main/swarm-utils/today-filter-docker-ps
+#  * the command 'column': apt install bsdmainutils
+
+# Check if a stack name is provided
+
+if [ "$#" -lt 1 ]; then
+      echo "Usage: $0 STACK_FILE1[.yml] [STACK_FILE2.yml ...] or $0 '*.yml'"
+          exit 1
+fi
+
+
+if ! command -v today-filter-docker-ps > /dev/null 2>&1; then
+  echo "Error: today-filter-docker-ps script is not found in PATH."
+  exit 1
+fi
+
+for arg in "$@"; do
+  # Expand glob if used
+  files=( "$arg" )
+  for file in "${files[@]}"; do
+    # Append .yml if not present
+    if [[ "$file" != *.yml ]]; then
+      file="${file}.yml"
+    fi
+
+    # Now process the file
+    if [[ -f "$file" ]]; then
+      stack_name="${file%.yml}"
+      echo "== Stack: $stack_name =="
+
+
+      output=$(docker stack ps --no-trunc --format "{{.Name}}§{{.Node}}§{{.CurrentState}}§{{.Error}}" "$stack_name" 2>/dev/null | \
+        sed 's/^[^_]*_//' | column --table-columns SERVICE-NAME,NODE,CURRENT,STATE-ERROR -t -s§ | today-filter-docker-ps)
+
+      # Count lines in output
+      line_count=$(echo "$output" | wc -l)
+      if [[ $line_count -le 1 ]]; then
+        # Only header line or empty output
+        echo "..."
+      else
+        echo "$output"
+      fi
+
+      echo
+    else
+      echo "Skipping $file: file not found"
+    fi
+  done
+done

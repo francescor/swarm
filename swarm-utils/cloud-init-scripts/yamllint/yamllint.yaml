@@ -1,0 +1,55 @@
+---
+# see `man yamllint`
+# relax some rules
+# extends: relaxed
+# (in our context, save this file in /etc/default/yamllint.yaml)
+extends: default
+rules:
+  line-length: disable
+  # line-length:
+  #   max: 200
+  #   level: warning
+  indentation:
+    # this is much better then default (consistent)
+    spaces: 2
+    # nuovi
+    indent-sequences: true
+    check-multi-line-strings: false
+  # disabilito: [yamllint] missing starting space in comment [Warning]
+  comments:
+    require-starting-space: false
+    ignore-shebangs: true
+    min-spaces-from-content: 1   # qui prima o poi mettiamo piu di 1
+  #
+  # enable: missing document start "---" [Warning]
+  document-start: enable
+  #
+  # disabilito: too many spaces inside brackets
+  # brackets: disable
+  #
+  # disabilito: comment not indented like content [Warning]
+  comments-indentation: disable
+  #
+  # NUOVI
+  #
+  # https://yamllint.readthedocs.io/en/stable/rules.html#module-yamllint.rules.empty_lines
+  # set a maximal number of allowed consecutive blank lines
+  empty-lines: enable
+  #
+  # Ensures each file ends with a newline. This is often desirable for version-controlled projects to avoid patch inconsistencies
+  new-line-at-end-of-file: enable
+  #
+  # Prevents ambiguous boolean values like yes, no, on, off, which YAML 1.1 treated as booleans but YAML 1.2 treats as strings.
+  truthy: enable
+  #
+  key-duplicates: enable
+  #
+  # Enforce consistent spacing around punctuation, preventing hard-to-read constructs.
+  colons:
+    max-spaces-before: 0
+    max-spaces-after: 1
+  commas:
+    min-spaces-after: 1
+  #
+  # Useful for enforcing a consistent indentation level for list hyphens (-) to avoid visually misaligned sequences
+  hyphens: enable

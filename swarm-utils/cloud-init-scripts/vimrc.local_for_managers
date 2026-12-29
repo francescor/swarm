@@ -1,0 +1,98 @@
+
+" history : how many lines of history VIM has to remember
+set history=2000
+
+" base
+set nocompatible                " don't bother with vi compatibility
+set autoread                    " reload files when changed on disk, i.e.
+								" via `git checkout`
+set shortmess=atI
+
+set magic                       " For regular expressions turn magic on
+set title                       " change the terminal's title
+
+" show
+set ruler                       " show the current row and column
+" set number                      " show line numbers
+" set nowrap
+set showcmd                     " display incomplete commands
+set showmode                    " display current modes
+set showmatch                   " jump to matches when entering parentheses
+set matchtime=2                 " tenths of a second to show the matching parenthesis
+set modeline
+
+
+" search
+set hlsearch                    " highlight searches
+set incsearch                   " do incremental searching, search as you type
+set ignorecase                  " ignore case when searching
+set smartcase                   " no ignorecase if Uppercase char present
+
+" indent
+set autoindent smartindent shiftround
+set shiftwidth=4
+set tabstop=4
+set softtabstop=4                " insert mode tab and backspace use 4 spaces
+
+" syntax
+filetype plugin indent off
+filetype plugin off
+syntax on
+" replace TAB with spaces before saving
+autocmd FileType yaml,sh,bash,json setlocal ts=2 sts=2 sw=2 expandtab fileencoding=utf-8
+" remove trailing spaces before saving
+" update: disabled, since it causes issues and is better handled with ALE
+" autocmd BufWritePre * :%s/\s\+$//e
+
+" replace tab with 2 spaces (testing) but only for yml files
+autocmd BufWritePre *.yml,*.yaml %s/\t/  /ge
+
+" enable backup for /srv/stack/*.yml files in /srv/stack/ if that directory exists
+if isdirectory('/srv/stack/backup')
+  au BufWritePre /srv/stack/*.yml,/srv/stack/*.yaml set backup
+  au BufWritePre /srv/stack/*.yml,/srv/stack/*.yaml set writebackup
+  set backupdir=/srv/stack/backup
+  set backupcopy=yes
+else
+  au BufWritePre /srv/stack/*.yml,/srv/stack/*.yaml set nobackup nowritebackup
+endif
+
+
+" encoding
+set encoding=utf-8
+set fileencodings=ucs-bom,utf-8,cp936,gb18030,big5,euc-jp,euc-kr,latin1
+set termencoding=utf-8
+set ffs=unix,dos,mac
+set formatoptions+=m
+set formatoptions+=B
+
+" select & complete
+set selection=inclusive
+set selectmode=mouse,key
+
+set completeopt=longest,menu
+set wildmenu                           " show a navigable menu for tab completion"
+set wildmode=longest,list,full
+set wildignore=*.o,*~,*.pyc,*.class
+
+set pastetoggle=<F5>            "    when in insert mode, press <F5> to go to
+                                "    paste mode, where you can paste mass data
+                                "    that won't be autoindented
+
+" default colour palette isn’t ideal for extended YAML
+colorscheme desert
+
+" in case we want plugins
+if filereadable("/etc/vim/vimrc.plugins.local")
+  source /etc/vim/vimrc.plugins.local
+endif
+
+set mouse=
+
+" Disable mouse for ALL users, incl. those without a personal ~/.vimrc (where
+" defaults.vim forces mouse=a). VimEnter runs last -> also beats defaults.vim and
+" any user vimrc that set mouse=a. selectmode= kills the hated Select mode.
+augroup nomouse
+  autocmd!
+  autocmd VimEnter * set mouse= selectmode=
+augroup END

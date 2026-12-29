@@ -218,14 +218,14 @@ runcmd:
   - systemctl restart systemd-journald.service
   # more
   - ln -s /srv/bin/deploy /usr/local/bin/deploy
-  - curl -o /usr/local/bin/docker-stack-ps https://gitlab.com/opencity-labs/swarm-utils/-/raw/main/docker-stack-ps && chmod +x /usr/local/bin/docker-stack-ps
-  - curl -o /usr/local/bin/today-filter-docker-ps https://gitlab.com/opencity-labs/swarm-utils/-/raw/main/today-filter-docker-ps && chmod +x /usr/local/bin/today-filter-docker-ps
-  - wget https://gitlab.com/opencity-labs/provisioning/-/raw/main/cloud-init-scripts/vimrc.local_for_managers -O /etc/vim/vimrc.local
+  - curl -fsSL -o /usr/local/bin/docker-stack-ps https://raw.githubusercontent.com/francescor/swarm/main/swarm-utils/docker-stack-ps && chmod +x /usr/local/bin/docker-stack-ps
+  - curl -fsSL -o /usr/local/bin/today-filter-docker-ps https://raw.githubusercontent.com/francescor/swarm/main/swarm-utils/today-filter-docker-ps && chmod +x /usr/local/bin/today-filter-docker-ps
+  - wget https://raw.githubusercontent.com/francescor/swarm/main/swarm-utils/cloud-init-scripts/vimrc.local_for_managers -O /etc/vim/vimrc.local
   # install vim plugin manager and plugins
   - mkdir /root/cancellami
-  - wget https://gitlab.com/opencity-labs/provisioning/-/raw/main/cloud-init-scripts/vim_plugins/add_vim_plugins.sh -O /root/cancellami/add_vim_plugins.sh && bash /root/cancellami/add_vim_plugins.sh
+  - wget https://raw.githubusercontent.com/francescor/swarm/main/swarm-utils/cloud-init-scripts/vim_plugins/add_vim_plugins.sh -O /root/cancellami/add_vim_plugins.sh && bash /root/cancellami/add_vim_plugins.sh
   # configurazioni yamllint
-  - wget https://gitlab.com/opencity-labs/provisioning/-/raw/main/cloud-init-scripts/yamllint/yamllint.yaml -O /etc/default/yamllint.yaml
+  - wget https://raw.githubusercontent.com/francescor/swarm/main/swarm-utils/cloud-init-scripts/yamllint/yamllint.yaml -O /etc/default/yamllint.yaml
   - echo "cd /srv/stack" >> /home/dante/.bashrc
   # stick to specified versions of docker
   - apt-mark hold docker-ce docker-ce-cli docker-ce-rootless-extras

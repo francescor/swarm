@@ -1,0 +1,40 @@
+#!/bin/bash
+
+# limit output of 'docker stack|service ps' to latest events
+# Source: https://github.com/francescor/swarm/blob/main/swarm-utils/today-filter-docker-ps
+
+# Install with
+#   wget https://raw.githubusercontent.com/francescor/swarm/main/swarm-utils/today-filter-docker-ps
+#   chmod +x today-filter-docker-ps
+#   sudo mv today-filter-docker-ps /usr/local/bin/
+
+# Check if input is provided
+if [ -t 0 ]; then
+    echo "Usage: docker stack|service ps STACK | $0"
+    exit 1
+fi
+
+GREEN='\e[32m'
+RED='\e[31m'
+NC='\e[0m' # No Color
+
+# Read from standard input
+while read -r line; do
+    # Filter lines
+    # we keep lines that starts with capital letter, as "ID" to handle column names
+    if echo "$line" | grep -qE '^[A-Z]|day ago|hour[s]? ago|minute[s]? ago|second[s]? ago'; then
+        # remove the name of the stack from the service
+        # 'monitoring_alertmanager' => 'alertmanager'
+        #line=${line#*_}
+        # Colorizing lines
+        if echo "$line" | grep -q "Running"; then
+            # echo "$line" | GREP_COLOR='01;32' grep --color=always -E '.*'
+            echo -e "${GREEN}$line${NC}"
+        elif echo "$line" | grep -qE "Failed|Rejected"; then
+            # echo "$line" | GREP_COLOR='01;31' grep --color=always -E '.*'
+            echo -e "${RED}$line${NC}"
+        else
+            echo "$line"
+        fi
+    fi
+done
