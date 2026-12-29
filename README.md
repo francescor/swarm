@@ -187,3 +187,13 @@ Leaving snippets used to create VM is apparently a risk (cloud-init starts at ev
 # Tips on how to plan a data path for your docker data
 
 https://wiki.servarr.com/docker-guide#consistent-and-well-planned-paths
+
+# Files downloaded by the nodes
+
+The cloud-init files download from this repository (branch `main`), at the creation of a node:
+
+- `swarm-utils/docker-stack-ps`, `swarm-utils/today-filter-docker-ps`: installed in `/usr/local/bin`;
+- `swarm-utils/cloud-init-scripts/`: vim configuration and plugins, `yamllint` configuration, setup of the
+  Loki log driver for Docker.
+
+A change to these files on `main` reaches every node created afterwards.
